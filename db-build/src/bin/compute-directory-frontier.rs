@@ -118,7 +118,7 @@ where
     <G as SwhGraphWithProperties>::Maps: swh_graph::properties::Maps,
     <G as SwhGraphWithProperties>::Timestamps: swh_graph::properties::Timestamps,
 {
-    let frontiers = AtomicBitVec::new(graph.num_nodes());
+    let frontiers = <AtomicBitVec>::new(graph.num_nodes());
 
     let NodeFilter::All = node_filter else {
         todo!("--frontier-definition depth1 with --node-filter heads");
@@ -151,7 +151,7 @@ where
 
     log::info!("Visits done, finishing output");
 
-    Ok(frontiers.into())
+    BitVec::try_from(frontiers).context("Could not cast AtomicBitVec to BitVec")
 }
 
 fn find_legacy_frontiers<G>(
@@ -198,7 +198,7 @@ where
 
     log::info!("Visits done, finishing output");
 
-    Ok(frontiers.into())
+    BitVec::try_from(frontiers).context("Could not cast AtomicBitVec to BitVec")
 }
 
 fn find_legacy_frontiers_in_root_directory<G>(

@@ -1,4 +1,4 @@
-// Copyright (C) 2024  The Software Heritage developers
+// Copyright (C) 2024-2026  The Software Heritage developers
 // See the AUTHORS file at the top-level directory of this distribution
 // License: GNU General Public License version 3, or any later version
 // See top-level LICENSE file for more information
@@ -48,11 +48,13 @@ pub async fn load_database(
     database_url: url::Url,
     indexes_path: PathBuf,
 ) -> Result<ProvenanceDatabase> {
-    let db = ProvenanceDatabase::new(database_url, &indexes_path)
+    let db = ProvenanceDatabase::new(database_url.clone(), &indexes_path)
         .await
         .context("Could not initialize provenance database")?;
     db.mmap_ef_indexes()
-        .context("Could not mmap Elias-Fano indexes")?;
+        .with_context(||
+            format!("Could not mmap Elias-Fano indexes. If the error below is about version or hash mismatches, run 'swh-provenance-index --database {database_url} --indexes {}'", indexes_path.display())
+        )?;
     log::info!("Database loaded");
     Ok(db)
 }

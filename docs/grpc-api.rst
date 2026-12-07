@@ -51,7 +51,7 @@ only the minimal set of required files with::
 Starting the server
 -------------------
 
-Before the first start, you need to build database indexes::
+Before the first start, you need to build database indexes, if you don't have them already, or if you get a format version mismatch in the next step::
 
     $ swh-provenance-index --database file:///provenance-2024-12-06/ --indexes provenance-2024-12-06-indexes/
 

@@ -3,6 +3,7 @@
 // License: GNU General Public License version 3, or any later version
 // See top-level LICENSE file for more information
 
+use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
@@ -69,7 +70,7 @@ pub fn main() -> Result<()> {
         .unwrap()
         .block_on(async move {
             log::info!("Loading database...");
-            let db = swh_provenance::database::ProvenanceDatabase::new(args.database, &indexes)
+            let db = swh_provenance::database::ProvenanceDatabase::new(args.database, HashMap::default(), &indexes)
                 .await
                 .context("Could not initialize provenance database")?;
             log::info!("Database loaded.");

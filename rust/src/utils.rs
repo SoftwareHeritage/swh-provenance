@@ -3,6 +3,7 @@
 // License: GNU General Public License version 3, or any later version
 // See top-level LICENSE file for more information
 
+use std::collections::HashMap;
 use std::io::Read;
 use std::path::PathBuf;
 
@@ -46,9 +47,10 @@ pub fn load_graph_properties(
 
 pub async fn load_database(
     database_url: url::Url,
+    options: HashMap<String, String>,
     indexes_path: PathBuf,
 ) -> Result<ProvenanceDatabase> {
-    let db = ProvenanceDatabase::new(database_url.clone(), &indexes_path)
+    let db = ProvenanceDatabase::new(database_url.clone(), options, &indexes_path)
         .await
         .context("Could not initialize provenance database")?;
     db.mmap_ef_indexes()

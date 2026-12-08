@@ -1,8 +1,9 @@
-// Copyright (C) 2023-2024  The Software Heritage developers
+// Copyright (C) 2023-2026  The Software Heritage developers
 // See the AUTHORS file at the top-level directory of this distribution
 // License: GNU General Public License version 3, or any later version
 // See top-level LICENSE file for more information
 
+use std::collections::HashMap;
 use std::io::BufReader;
 use std::path::PathBuf;
 
@@ -92,6 +93,7 @@ pub fn main() -> Result<()> {
                         }),
                         tokio::task::spawn(swh_provenance::utils::load_database(
                             args.database,
+                            HashMap::default(),
                             indexes
                         )),
                     );
@@ -118,6 +120,7 @@ pub fn main() -> Result<()> {
                         }),
                         tokio::task::spawn(swh_provenance::utils::load_database(
                             args.database,
+                            HashMap::default(),
                             indexes
                         )),
                     );

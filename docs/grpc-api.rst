@@ -28,13 +28,12 @@ Or::
     cd swh-provenance
     cargo build --release
 
-Getting a provenance database
------------------------------
+Getting a swh-graph and provenance database
+-------------------------------------------
 
 ::
 
     pip3 install awscli
-    aws s3 cp --no-sign-request --recursive s3://softwareheritage/derived_datasets/2024-12-06/provenance/all/ provenance-2024-12-06/
 
 You also need a local graph. Either use ``swh graph download`` to download a full graph, or get
 only the minimal set of required files with::
@@ -48,25 +47,36 @@ only the minimal set of required files with::
     unzstd graph.node2swhid.bin.zst graph.node2type.bin.zst
 
 
+If you have 30TB of local space, you can download the provenance database locally::
+
+    aws s3 cp --no-sign-request --recursive s3://softwareheritage/derived_datasets/2024-12-06/provenance/all/ provenance-2024-12-06/
+    export PROVENANCE_URL=file:///provenance-2024-12-06/
+
+Otherwise, use it remotely::
+
+    export PROVENANCE_URL=s3://softwareheritage/derived_datasets/2024-12-06/provenance/all/
+
+When using it remotely, you may use `environment variables to configure access to Amazon S3 <https://docs.rs/object_store/latest/object_store/aws/struct.AmazonS3Builder.html#method.from_env>`__.
+
 Starting the server
 -------------------
 
 Before the first start, you need to build database indexes, if you don't have them already, or if you get a format version mismatch in the next step::
 
-    $ swh-provenance-index --database file:///provenance-2024-12-06/ --indexes provenance-2024-12-06-indexes/
+    $ swh-provenance-index --database $PROVENANCE_URL --indexes provenance-2024-12-06-indexes/
 
 Or, if you installed from Git::
 
-    $ cargo run --release --bin swh-provenance-index -- --database file:///provenance-2024-12-06/ --indexes provenance-2024-12-06-indexes/
+    $ cargo run --release --bin swh-provenance-index -- --database $PROVENANCE_URL --indexes provenance-2024-12-06-indexes/
 
 The gRPC server is automatically started on port 50091 when the HTTP server
 is started with::
 
-    $ swh-provenance-grpc-serve --graph graph-2024-12-06/ --database file:///provenance-2024-12-06/ --indexes provenance-2024-12-06-indexes/
+    $ swh-provenance-grpc-serve --graph graph-2024-12-06/ --database $PROVENANCE_URL --indexes provenance-2024-12-06-indexes/
 
 Or, if you installed from Git::
 
-    $ cargo run --release --bin swh-graph-grpc-serve -- --graph graph-2024-12-06/ --database file:///provenance-2024-12-06/ --indexes provenance-2024-12-06-indexes/
+    $ cargo run --release --bin swh-graph-grpc-serve -- --graph graph-2024-12-06/ --database $PROVENANCE_URL --indexes provenance-2024-12-06-indexes/
 
 
 

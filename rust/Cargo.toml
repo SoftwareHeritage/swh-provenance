@@ -29,7 +29,7 @@ tracing-subscriber = { version = "0.3.18", features = ["env-filter"] }
 
 # Database
 dataset-writer.workspace = true # to generate test databases
-object_store.workspace = true
+object_store = {workspace = true, features = ["aws", "fs"] }
 parquet_aramid = { workspace = true, features = ["rayon"] }
 swh-provenance-db-build.workspace = true
 url = "2.2"

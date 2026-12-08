@@ -1,14 +1,17 @@
-// Copyright (C) 2024  The Software Heritage developers
+// Copyright (C) 2024-2026  The Software Heritage developers
 // See the AUTHORS file at the top-level directory of this distribution
 // License: GNU General Public License version 3, or any later version
 // See top-level LICENSE file for more information
 
 //! Parquet backend for the Provenance service
 
+use std::collections::HashMap;
 use std::path::Path;
 use std::sync::Arc;
 
 use anyhow::{Context, Result};
+use object_store::aws::AmazonS3Builder;
+use object_store::{ObjectStore, ObjectStoreScheme};
 use parquet_aramid::Table;
 use url::Url;
 
@@ -23,10 +26,22 @@ pub struct ProvenanceDatabase {
 }
 
 impl ProvenanceDatabase {
-    pub async fn new(base_url: Url, base_ef_indexes_path: &Path) -> Result<Self> {
-        let (store, path) = object_store::parse_url(&base_url)
-            .with_context(|| format!("Invalid provenance database URL: {base_url}"))?;
-        let store = store.into();
+    pub async fn new(base_url: Url, options: HashMap<String, String>, base_ef_indexes_path: &Path) -> Result<Self> {
+        let (scheme, path) = ObjectStoreScheme::parse(&base_url)?;
+        let (store, path): (Arc<dyn ObjectStore>, _) = match scheme {
+            ObjectStoreScheme::AmazonS3 => {
+                let mut builder = AmazonS3Builder::from_env();
+                for (key, val) in options.into_iter() {
+                    builder = builder.with_config(key.parse()?, val);
+                }
+                (Arc::new(builder.with_url(base_url.clone()).build()?), path)
+            }
+            _ => {
+                let (store, path) = object_store::parse_url(&base_url)?;
+                (store.into(), path)
+            }
+
+        };
         let (c_in_d, d_in_r, c_in_r, r_in_o) = futures::join!(
             Table::new(
                 Arc::clone(&store),

@@ -8,9 +8,11 @@
 use std::collections::HashMap;
 use std::path::Path;
 use std::sync::Arc;
+use std::time::Duration;
 
 use anyhow::{Context, Result};
 use object_store::aws::AmazonS3Builder;
+use object_store::client::ClientOptions;
 use object_store::{ObjectStore, ObjectStoreScheme};
 use parquet_aramid::Table;
 use url::Url;
@@ -26,11 +28,21 @@ pub struct ProvenanceDatabase {
 }
 
 impl ProvenanceDatabase {
-    pub async fn new(base_url: Url, options: HashMap<String, String>, base_ef_indexes_path: &Path) -> Result<Self> {
+    pub async fn new(
+        base_url: Url,
+        options: HashMap<String, String>,
+        base_ef_indexes_path: &Path,
+    ) -> Result<Self> {
+        tracing::info!("Initializing object store...");
         let (scheme, path) = ObjectStoreScheme::parse(&base_url)?;
         let (store, path): (Arc<dyn ObjectStore>, _) = match scheme {
             ObjectStoreScheme::AmazonS3 => {
-                let mut builder = AmazonS3Builder::from_env();
+                let mut builder = AmazonS3Builder::from_env()
+                    .with_client_options(
+                        // default timeout (30s) is too low to successfully initialize all readers
+                        // at the same time.
+                        ClientOptions::new().with_timeout(Duration::from_secs(600))
+                    );
                 for (key, val) in options.into_iter() {
                     builder = builder.with_config(key.parse()?, val);
                 }

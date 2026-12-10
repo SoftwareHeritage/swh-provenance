@@ -70,9 +70,13 @@ pub fn main() -> Result<()> {
         .unwrap()
         .block_on(async move {
             log::info!("Loading database...");
-            let db = swh_provenance::database::ProvenanceDatabase::new(args.database, HashMap::default(), &indexes)
-                .await
-                .context("Could not initialize provenance database")?;
+            let db = swh_provenance::database::ProvenanceDatabase::new(
+                args.database,
+                HashMap::default(),
+                &indexes,
+            )
+            .await
+            .context("Could not initialize provenance database")?;
             log::info!("Database loaded.");
 
             let tables = [
